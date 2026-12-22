@@ -4,7 +4,8 @@
 
 1. A session is saved as a Markdown file in `inbox/`.
 2. `scripts/writer.py` waits until the file has been quiet for 15 minutes.
-3. Keys and email addresses are masked, as well as the script can.
+3. Common kinds of keys, passwords and email addresses are masked. Masking
+   misses things, so never paste a secret into a chat.
 4. It sends [`LLM.md`](../LLM.md), related page titles and the session to a model.
 5. The reply must be JSON in the exact shape `LLM.md` asks for.
 6. The script, not the model, writes the pages, indexes and log.
@@ -22,6 +23,8 @@ The model only returns text. It has no access to your files.
 - A session too long for one provider goes to the next that can hold it.
 - An error or an unusable reply passes that job to the next provider.
 - When none can take it, the session waits in `inbox/`.
+
+A session that keeps failing may be sent to every provider you added.
 
 This is why several free tiers can work together as one steady service.
 
@@ -48,6 +51,13 @@ second model. Low and medium risk skills that pass are saved. Everything else
 waits for you.
 
 A skill is a written procedure that agents read. It does not run by itself.
+
+## What the screening can and cannot do
+
+The script looks for risky words and commands. A skill that has them, or that
+would replace another, waits for you. A fact, fix or session page with a risky
+command is saved as `draft` with a warning. It is a word list, not a sandbox: it
+can be got around. Read a command before you let an agent run it.
 
 ## Escalation: not solving it twice
 

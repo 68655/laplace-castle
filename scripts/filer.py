@@ -13,7 +13,6 @@ from providers import PROVIDERS
 ENV_FILE = Path(os.environ.get("LAPLACE_ENV", Path.home() / ".config/laplace-castle/.env"))
 STATE = Path(os.environ.get("LAPLACE_STATE", Path.home() / ".laplace-castle"))
 TURN = 49  # requests one provider serves before the next takes over
-MAX_OUTPUT = 12_000
 SECONDS = {"minute": 60, "hour": 3600, "day": 86400, "month": 30 * 86400}
 
 
@@ -69,7 +68,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def call(provider, found, messages):
     base = provider["base"].replace("{account}", found.get("CLOUDFLARE_ACCOUNT_ID", ""))
-    body = json.dumps({"model": provider["model"], "messages": messages, "max_tokens": MAX_OUTPUT}).encode()
+    body = json.dumps({"model": provider["model"], "messages": messages, "max_tokens": provider["max_output"]}).encode()
     request = urllib.request.Request(base + "/chat/completions", body, {
         "Content-Type": "application/json", "User-Agent": "laplace-castle",
         "Authorization": "Bearer " + found[provider["key"]]})
@@ -86,7 +85,7 @@ def call(provider, found, messages):
 def send(messages, check, exclude=()):
     """(provider name, reply, errors). Name is None when the job must wait."""
     found, state, errors = keys(), load(), []
-    need = sum(len(m["content"]) for m in messages) // 3 + MAX_OUTPUT  # deliberately high
+    size = sum(len(m["content"]) for m in messages) // 3  # deliberately high
     count = len(PROVIDERS)
     if state["served"] >= TURN:
         state["cursor"], state["served"] = (state["cursor"] + 1) % count, 0
@@ -97,12 +96,18 @@ def send(messages, check, exclude=()):
         state["cursor"], state["served"] = (state["cursor"] + 1) % count, 0
     save(state)
     start = state["cursor"]
+    if not any(ready(p, found) for p in PROVIDERS):
+        print(f"no API key found in {ENV_FILE}", file=sys.stderr)
     for step in range(count):
         index = (start + step) % count
         provider, now = PROVIDERS[index], time.time()
         if provider["name"] in exclude or not ready(provider, found):
             continue
-        if blocked(provider, state, need, now):
+        need = size + provider["max_output"]
+        reason = blocked(provider, state, need, now)
+        if reason:
+            errors.append(f"{provider['name']}: {reason}, skipped")
+            print(errors[-1], file=sys.stderr)
             continue
         recent = [u for u in state["used"].get(provider["name"], []) if now - u[0] < SECONDS["month"]]
         state["used"][provider["name"]] = recent + [[now, need]]

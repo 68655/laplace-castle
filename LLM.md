@@ -23,7 +23,8 @@ You only return text. A script checks it and saves it.
 - `semantic`: zero or more lasting facts.
 - `escalation`: null unless a real problem was hit: `problem`, `error`,
   `attempts`, `cause`, `fix`, `proof`, `solved` (false without proof).
-- `skill`: null unless a repeatable procedure was proven. Give `title`, `when`,
+- `skill`: null unless a procedure worked in this session (with proof), is useful
+  beyond this case and can be repeated. Give `title`, `when`,
   `steps` (a list), `check`, `class` (`basic`, `reusable` or `super`) and
   `risk` (`low`, `medium` or `high`).
 - Use `updates` with an existing page path when you are changing that page.

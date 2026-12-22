@@ -8,3 +8,7 @@ inbox/*
 __pycache__/
 .DS_Store
 *.tmp
+# pages you add; remove the samples first
+wiki/*/*.md
+!wiki/*/index.md
+wiki/*/archive/

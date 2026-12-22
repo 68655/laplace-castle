@@ -55,7 +55,9 @@ You can add more rooms. See [how it works](docs/how-it-works.md#adding-a-room).
 
 ## Quick start
 
-1. Make your own **private** copy of this repo.
+1. Make your own **private** copy. **Do not fork:** a fork of a public repo is
+   public. Use **Use this template** and choose **Private**, or clone it and push
+   to a new private repo. Your `wiki/` and `boardroom/` will hold personal data.
 2. Copy `.env.example` to `~/.config/laplace-castle/.env`, run `chmod 600` on it
    and add at least one key.
 3. Give your agent the [setup prompt](prompts/setup-prompt.md), or follow

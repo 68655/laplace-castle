@@ -2,8 +2,9 @@
 check each provider's own pages before you rely on them."""
 
 
-def provider(name, key, base, model, context, **limits):
-    return {"name": name, "key": key, "base": base, "model": model, "context": context, "limits": limits}
+def provider(name, key, base, model, context, max_output=12_000, **limits):
+    return {"name": name, "key": key, "base": base, "model": model, "context": context,
+            "max_output": max_output, "limits": limits}
 
 
 PROVIDERS = [
@@ -21,5 +22,6 @@ PROVIDERS = [
     provider("kilo", "KILO_API_KEY", "https://api.kilo.ai/api/gateway", "kilo-auto/free", 128_000,
              requests_per_hour=200),
     provider("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", 131_000,
+             max_output=3_000,  # its per-minute limit is small: only short sessions fit
              requests_per_minute=10, requests_per_day=100, tokens_per_minute=8_000, tokens_per_day=200_000),
 ]

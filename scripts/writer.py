@@ -4,9 +4,11 @@
 Usage: python3 scripts/writer.py
 """
 import fcntl
+import hashlib
 import json
 import os
 import re
+import secrets
 import sys
 import time
 from datetime import datetime, timezone
@@ -18,8 +20,14 @@ from mask import mask
 
 QUIET_SECONDS, PER_RUN, MAX_TRIES = 15 * 60, 5, 3
 ROOMS = ("episodic", "semantic", "escalation", "skills")
-FORBIDDEN = re.compile(r"(?i)\b(rm\s+-|sudo|delete|curl\b[^\n]*\|\s*(ba|z)?sh|wget|launchctl|crontab|"
-                       r"(pip|brew|npm) install|\.env\b|api[ _-]?key|password|token|payment|purchase|upload|git push)")
+# A word list, not a sandbox: it catches common cases and can be got around.
+RISKY = re.compile(r"(?i)(\brm\s|\brmdir\b|\bunlink\b|rmtree|\bsudo\b|\bcurl\b|\bwget\b|\bscp\b|\brsync\b|\bnc\s|\bchmod\b|"
+                   r"\bchown\b|\bdd\s+if=|\bmkfs|launchctl|crontab|git\s+(push|reset|clean)|\|\s*(ba|z)?sh\b|>\s*~/|~/\.|"
+                   r"\b(pip|pip3|brew|npm|npx|apt|apt-get)\s+install)")
+FORBIDDEN = re.compile(RISKY.pattern + r"|(?i:\bdelete\b|\.env\b|api[ _-]?key|password|token|payment|purchase|upload|private key)")
+WARNING = ("> **Check before use:** this page contains a command that can change files or send data.\n"
+           "> Do not run it without the owner's approval.\n\n")
+REMOTE_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*(https?:)?//[^)]*\)|<img[^>]*>", re.I)
 
 
 def castle():
@@ -31,7 +39,7 @@ def line_of(value):
 
 
 def block(value):
-    return mask(str(value)).strip()
+    return REMOTE_IMAGE.sub("[remote image removed]", mask(str(value))).strip()
 
 
 def slug(title):
@@ -61,8 +69,9 @@ def target(wiki, room, title, updates, meta):
     """The page being updated, or a new unused name."""
     if updates:
         name = Path(str(updates)).name  # a name only: never a path out of the room
-        if name.endswith(".md") and name != "index.md" and (wiki / room / name).is_file():
-            return wiki / room / name
+        for page in (wiki / room).glob("*.md"):  # exact name: some disks ignore case
+            if page.name == name and name.lower() != "index.md":
+                return page
     if room == "episodic":  # one page per session
         for page in (wiki / room).glob("*.md"):
             if json.dumps(meta["source"]) in page.read_text(encoding="utf-8")[:2000]:
@@ -79,7 +88,11 @@ def keep_old(path, meta):
         return
     old = path.read_text(encoding="utf-8").replace("](../", "](../../")
     old = re.sub(r"(?m)^status: .*$", f'status: deprecated\nsuperseded_by: "../{path.name}"', old, count=1)
-    write(path.parent / "archive" / f"{path.stem}-{re.sub(r'[^0-9]', '', meta['at'])}.md", old)
+    base = f"{path.stem}-{re.sub(r'[^0-9]', '', meta['at'])}"
+    copy, number = path.parent / "archive" / f"{base}.md", 2
+    while copy.exists():  # never write over an older copy
+        copy, number = path.parent / "archive" / f"{base}-{number}.md", number + 1
+    write(copy, old)
 
 
 def log(wiki, entry, meta):
@@ -99,11 +112,15 @@ def save_page(wiki, room, kind, page, body, meta, status="stable"):
     tags = page["tags"] if isinstance(page["tags"], list) else [page["tags"]]
     tags = [line_of(tag) for tag in tags]
     path = target(wiki, room, title, page.get("updates"), meta)
+    if kind != "Skill" and RISKY.search(f"{title}\n{description}\n{body}"):
+        body, status = WARNING + body, "draft"
     verb = "Updated" if path.exists() else "Created"
     keep_old(path, meta)
     head = ["---", f"type: {kind}", f"title: {json.dumps(title)}", f"description: {json.dumps(description)}",
             f"tags: {json.dumps(tags)}", f"status: {status}", "sources:", f"  - resource: {json.dumps(meta['source'])}",
             f"generated: {{ by: {json.dumps(meta['by'])}, at: {json.dumps(meta['at'])} }}", "---", ""]
+    if page.get("labels"):
+        head[-2:-2] = [f"x-laplace-{k}: {json.dumps(line_of(v))}" for k, v in page["labels"].items()]
     write(path, "\n".join(head) + "\n" + body.rstrip() + "\n")
     index = wiki / room / "index.md"
     lines = [l for l in index.read_text(encoding="utf-8").splitlines()
@@ -114,28 +131,40 @@ def save_page(wiki, room, kind, page, body, meta, status="stable"):
     return path
 
 
-def ticket(root, issue, why, then, proposal):
+def plain(value):
+    """One line that cannot pose as a tick box or a ticket heading."""
+    return line_of(value).replace("[", "(").replace("]", ")").replace("#", "no. ")
+
+
+def ticket(root, issue, why, then, proposal, ident):
     path = root / "boardroom/boardroom.md"
     text = path.read_text(encoding="utf-8").replace(" None yet.", "")
     number = len(re.findall(r"(?m)^### 🎫 TICKET #", text)) + 1
+    proposal = block(proposal).replace("](../episodic/", "](../wiki/episodic/")
+    quoted = "\n".join(f"> {line}" for line in proposal.splitlines())  # never a line of its own
     text = text.rstrip() + f"""
 
 ### 🎫 TICKET #{number}
 
+* **ID:** {ident}
 * **Raised:** {datetime.now():%F %H:%M}
-* **Issue:** {line_of(issue)}
-* **Why it needs you:** {line_of(why)}
-* **If yes:** {line_of(then)}
+* **Issue:** {plain(issue)}
+* **Why it needs you:** {plain(why)}
+* **If yes:** {plain(then)}
 * **If no:** nothing is saved
 
-{block(proposal).replace("](../episodic/", "](../wiki/episodic/")}
+{quoted}
 
 **Your answer:**  [ ] YES   [ ] NO
 
 ──────────── END OF TICKET #{number} ────────────
 """
     write(path, text)
-    return number
+
+
+def pending_dir(root):
+    """Waiting proposals, kept apart for each castle."""
+    return filer.STATE / "tickets" / hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:12]
 
 
 def verdict(text):
@@ -156,9 +185,12 @@ def handle_skill(root, skill, episode, meta, author):
             + f"## Source\n\n[Session](../episodic/{episode.name})\n")
     page = {"title": skill["title"], "description": skill.get("description") or skill["when"],
             "tags": skill.get("tags") or ["skill"], "updates": skill.get("updates")}
+    page["labels"] = {"class": skill.get("class"), "risk": skill.get("risk")}
     why = None
-    if FORBIDDEN.search(body):
-        why = "the steps mention an action the skill rules forbid"
+    if FORBIDDEN.search(f"{page['title']}\n{page['description']}\n{body}"):
+        why = "it mentions an action the skill rules forbid"
+    elif page["updates"]:
+        why = "it would replace an existing skill"
     elif str(skill.get("risk")).lower() not in ("low", "medium") or \
             str(skill.get("class")).lower() not in ("basic", "reusable"):
         why = f"class {skill.get('class')}, risk {skill.get('risk')}"
@@ -168,27 +200,39 @@ def handle_skill(root, skill, episode, meta, author):
         who, reply, _ = filer.send([{"role": "system", "content": ask}, {"role": "user", "content": body}],
                                    check=verdict, exclude=(author,))
         if not who:
-            why = "no second model was available to review it"
+            why = "no second provider was available to review it"
         elif not verdict(reply)["pass"]:
             why = f"the reviewer failed it: {verdict(reply).get('reason', '')}"
     if why is None:
         save_page(root / "wiki", "skills", "Skill", page, body, meta)
         return
-    number = ticket(root, f"Proposed skill: {skill['title']}", why, "the skill is saved to wiki/skills/", body)
-    pending = filer.STATE / "tickets"
+    ident = secrets.token_hex(4)
+    pending = pending_dir(root)
     pending.mkdir(parents=True, exist_ok=True)
-    (pending / f"{number}.json").write_text(json.dumps({"page": page, "body": body, "meta": meta}))
+    (pending / f"{ident}.json").write_text(json.dumps({"page": page, "body": body, "meta": meta}))
+    ticket(root, f"Proposed skill: {skill['title']}", why, "the skill is saved to wiki/skills/", body, ident)
+
+
+def answer(text, ident):
+    """True, False or None, read only from the ticket's own answer line."""
+    for part in re.split(r"(?m)^(?=### 🎫 TICKET #)", text):
+        if not re.search(rf"(?m)^\* \*\*ID:\*\* {ident}$", part):
+            continue
+        marks = re.findall(r"(?m)^\*\*Your answer:\*\*[ \t]*\[([^\]\n]*)\][ \t]*YES[ \t]*\[([^\]\n]*)\][ \t]*NO", part)
+        if len(marks) != 1:
+            return None
+        ticked = ("x", "y", "yes", "✓")
+        yes = marks[0][0].strip().lower() in ticked
+        no = marks[0][1].strip().lower() in ticked + ("no",)
+        return None if yes == no else yes
+    return None
 
 
 def answered_tickets(root):
     text = (root / "boardroom/boardroom.md").read_text(encoding="utf-8")
-    for proposal in sorted((filer.STATE / "tickets").glob("*.json")):
-        found = re.search(rf"TICKET #{proposal.stem}\n.*?END OF TICKET #{proposal.stem} ", text, re.S)
-        marks = found and re.search(r"\[(.?)\] YES\s*\[(.?)\] NO", found.group(0))
-        if not marks:
-            continue
-        yes, no = (mark.strip() != "" for mark in marks.groups())
-        if yes == no:
+    for proposal in sorted(pending_dir(root).glob("*.json")):
+        yes = answer(text, proposal.stem)
+        if yes is None:
             continue
         if yes:
             saved = json.loads(proposal.read_text())
@@ -247,7 +291,7 @@ def file_one(root, item, tries):
         tries[item.name] = record
         if record["count"] == MAX_TRIES:
             ticket(root, f"{item.name} could not be filed", "it failed three times",
-                   "nothing: the file stays in inbox/", "; ".join(errors))
+                   "nothing: the file stays in inbox/", "; ".join(errors), "none")
         return False
     now = datetime.now(timezone.utc)
     header = session[:600]
@@ -276,11 +320,15 @@ def main():
         except OSError:
             return print("another run is still working")
         root = castle()
+        needed = ["LLM.md", "boardroom/boardroom.md"] + [f"wiki/{room}/index.md" for room in ROOMS]
+        missing = [name for name in needed if not (root / name).is_file()]
+        if missing:
+            sys.exit(f"missing in {root}: {', '.join(missing)}. Start from a full copy of the template.")
         answered_tickets(root)
         tries_file = filer.STATE / "tries.json"
         tries = json.loads(tries_file.read_text()) if tries_file.exists() else {}
         waiting = sorted((p for p in (root / "inbox").glob("*.md")
-                          if time.time() - p.stat().st_mtime >= QUIET_SECONDS), key=lambda p: p.stat().st_mtime)
+                          if not p.is_symlink() and time.time() - p.stat().st_mtime >= QUIET_SECONDS), key=lambda p: p.stat().st_mtime)
         print(f"{len(waiting)} session(s) ready")
         done = 0
         for item in waiting:

@@ -2,22 +2,31 @@
 
 You need Python 3.9 or later on macOS or Linux, and at least one API key.
 
-## 1. Make the folders
+## 1. Get a private copy
 
-Six working folders hold everything:
+The scripts need the whole template, not just the folders. Use **Use this
+template** on GitHub and choose **Private**, or clone it and push to a new
+private repo. **Do not fork:** a fork of a public repo is public.
 
-```bash
-mkdir -p castle/inbox castle/boardroom castle/wiki/{episodic,semantic,escalation,skills}
-```
-
-Copying this repo is quicker: it has the folders, rules and templates.
+It has six working folders: `inbox/`, `boardroom/` and the four rooms in
+`wiki/`. New pages in the rooms are ignored by Git, but the indexes, log and
+boardroom are not, and they name your work. Keep your copy private.
 
 ## 2. Choose where they live
 
 A synced folder such as Google Drive lets several agents and computers see the
-same castle. Keep it private and not shared by link. Keys never go in it. If a
-background tool cannot read the folder on macOS, check the folder permissions in
-System Settings.
+same castle. Keep it private and not shared by link. Keys never go in it. The
+raw, unmasked sessions stay in `inbox/` and `inbox/done/`, so whoever can open
+the folder can read them.
+
+The scripts use the folder they sit in. To run them on a castle somewhere else:
+
+```bash
+export LAPLACE_CASTLE="/path/to/your/castle"
+```
+
+If a background tool cannot read the folder on macOS, check the folder
+permissions in System Settings.
 
 ## 3. Add the rule files
 
@@ -103,5 +112,6 @@ the castle and open **Graph view** to see how pages connect.
 
 - Run the [setup prompt](../prompts/setup-prompt.md) to set this up together.
 - Ask it to write a hook that saves your chats to `inbox/`. Have it show you the
-  hook and test it on a made-up chat before you turn it on.
+  hook and test it on a made-up chat before you turn it on. A hook saves every
+  chat, including anything secret you pasted, and filing sends it out.
 - Ask it to adapt `providers.py` or add a room, then run the test.

@@ -24,6 +24,6 @@ A skill is a short, reusable procedure in `wiki/skills/`.
 ## Approval
 1. The filing model checks the four criteria.
 2. The script scans for forbidden actions.
-3. A second model, never the author, reviews it.
+3. A different provider from the author's reviews it.
 4. A low or medium risk skill that passes is saved and logged.
 5. Anything else becomes a ticket in the boardroom.

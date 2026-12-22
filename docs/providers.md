@@ -14,10 +14,11 @@ data policies change often: check each site before you rely on it.
 | Kilo | https://kilo.ai | `KILO_API_KEY` |
 | Groq | https://console.groq.com/keys | `GROQ_API_KEY` |
 
-One key is enough to start. More keys mean less waiting. Use one account per
+One key is enough to start (Groq's small limit only fits short sessions). More keys mean less waiting. Use one account per
 provider and respect its terms.
 
 Before adding a key, read whether the provider stores your text or trains on it.
+Free and go-between services may log or train on what you send.
 
 ## Why free tiers
 
