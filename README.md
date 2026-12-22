@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/laplace-castle.png" alt="A pixel-art castle beside a stone bridge, titled Laplace Castle" width="100%"></p>
+<p align="center"><img src="assets/laplace-castle.png" alt="Four small pixel-art knights with swords cross a stone bridge towards a castle, titled Laplace Castle" width="100%"></p>
 
 # 🏰 Laplace Castle
 
@@ -61,5 +61,10 @@ The pages in `wiki/` are **fictional samples** about learning to cook.
 providers: your session is processed on their servers and the result comes back
 to your files. Do not file anything you would not send to them. Keeping it local
 is the goal of version 2. See the [roadmap](docs/roadmap.md).
+
+**Independent project.** The knights in the banner are original drawings that nod
+to Claude, Codex, Gemini and Antigravity. This project is not affiliated with or
+endorsed by Anthropic, OpenAI or Google, and their names and marks belong to
+them. Codex has not been tested with the castle yet.
 
 Found a bug? See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under MIT.
