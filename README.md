@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/laplace-castle.png" alt="A pixel-art castle under a full moon, titled Laplace Castle" width="600"></p>
+<p align="center"><img src="assets/laplace-castle.png" alt="A pixel-art castle beside a stone bridge, titled Laplace Castle" width="100%"></p>
 
 # Laplace Castle
 
