@@ -1,4 +1,4 @@
-# Providers and keys
+# 🔑 Providers and keys
 
 These are the providers the router knows. Free tiers, limits, model names and
 data policies change often: check each site before you rely on it.
@@ -20,12 +20,12 @@ provider and respect its terms.
 Before adding a key, read whether the provider stores your text or trains on it.
 Free and go-between services may log or train on what you send.
 
-## Why free tiers
+## 🆓 Why free tiers
 
 It is a temporary way to keep costs at zero. A later update will support an
 official paid API.
 
-## A bigger model for hard problems
+## 🧙 A bigger model for hard problems
 
 The plan is to send stuck problems to a stronger model. Some cloud platforms,
 such as [Azure](https://azure.microsoft.com/free), offer free credit, for

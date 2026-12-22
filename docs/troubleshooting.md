@@ -1,4 +1,4 @@
-# Troubleshooting
+# 🩺 Troubleshooting
 
 | You see | Likely reason | Try |
 |---|---|---|

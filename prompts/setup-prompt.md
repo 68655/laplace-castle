@@ -1,4 +1,4 @@
-# Setup prompt
+# ✨ Setup prompt
 
 Open your agent in your copy of this repo and paste this:
 

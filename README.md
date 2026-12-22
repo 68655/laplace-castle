@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/laplace-castle.png" alt="A pixel-art castle beside a stone bridge, titled Laplace Castle" width="100%"></p>
 
-# Laplace Castle
+# 🏰 Laplace Castle
 
 **A second brain for AI agents, built from plain Markdown files.**
 
@@ -13,47 +13,37 @@ The idea in one line: **the model does not learn; your loop improves.** Every
 session leaves better notes, better notes make better prompts, and better
 prompts make better agents. You stay in that loop and decide what matters.
 
-```mermaid
-flowchart LR
-    A[You + your agent] -->|session| B[inbox]
-    B --> C[Routing script]
-    C --> D[Outside model]
-    D --> E[Checks]
-    E --> F[(wiki rooms)]
-    F -->|read before working| A
-    E -->|risky or unclear| G[Boardroom]
-    G -->|your yes or no| F
-```
+<p align="center"><img src="assets/how-it-flows.png" alt="Flow: you and your agent save a session to the inbox, a routing script sends it to an outside model, checks run, and pages go to the wiki rooms. Risky or unclear items wait in the boardroom for your yes. Agents read the wiki before working." width="100%"></p>
 
-## The castle and its rooms
+## 🚪 The castle and its rooms
 
 A **room** is a folder with one job.
 
 | Room | Question it answers |
 |---|---|
-| `inbox/` | What is waiting to be filed? |
-| `wiki/episodic/` | What did we do, and when? |
-| `wiki/semantic/` | What is true? |
-| `wiki/escalation/` | I am stuck. Has this been solved? |
-| `wiki/skills/` | How do I do this? |
-| `boardroom/` | What needs your decision? |
+| 📥 `inbox/` | What is waiting to be filed? |
+| 📅 `wiki/episodic/` | What did we do, and when? |
+| 🧠 `wiki/semantic/` | What is true? |
+| 🆘 `wiki/escalation/` | I am stuck. Has this been solved? |
+| 🛠️ `wiki/skills/` | How do I do this? |
+| ⚖️ `boardroom/` | What needs your decision? |
 
-You can add more rooms. See [how it works](docs/how-it-works.md#adding-a-room).
+You can add more rooms. See [how it works](docs/how-it-works.md#-adding-a-room).
 
-## Read next
+## 📚 Read next
 
 | Guide | What you get |
 |---|---|
-| [Why Laplace Castle](docs/why.md) | The ideas behind it |
-| [How it works](docs/how-it-works.md) | Rooms, routing, checks and you |
-| [Build your own](docs/build-your-own.md) | Every step, from an empty folder |
-| [Providers and keys](docs/providers.md) | Where to get free API keys |
-| [Lessons learned](docs/lessons.md) | What broke, so it does not break for you |
-| [Troubleshooting](docs/troubleshooting.md) | Common problems |
-| [Roadmap](docs/roadmap.md) | What works today and what is coming |
-| [Setup prompt](prompts/setup-prompt.md) | Let your agent set it up with you |
+| 🏰 [Why Laplace Castle](docs/why.md) | The ideas behind it |
+| ⚙️ [How it works](docs/how-it-works.md) | Rooms, routing, checks and you |
+| 🧱 [Build your own](docs/build-your-own.md) | Every step, from your own copy |
+| 🔑 [Providers and keys](docs/providers.md) | Where to get free API keys |
+| 💡 [Lessons learned](docs/lessons.md) | What broke, so it does not break for you |
+| 🩺 [Troubleshooting](docs/troubleshooting.md) | Common problems |
+| 🗺️ [Roadmap](docs/roadmap.md) | What works today and what is coming |
+| ✨ [Setup prompt](prompts/setup-prompt.md) | Let your agent set it up with you |
 
-## Quick start
+## 🚀 Quick start
 
 1. Make your own **private** copy. **Do not fork:** a fork of a public repo is
    public. Use **Use this template** and choose **Private**, or clone it and push
@@ -65,7 +55,7 @@ You can add more rooms. See [how it works](docs/how-it-works.md#adding-a-room).
 
 The pages in `wiki/` are **fictional samples** about learning to cook.
 
-## Before you use it
+## ⚠️ Before you use it
 
 **This is not a fully local second brain yet.** Filing is handed to outside
 providers: your session is processed on their servers and the result comes back

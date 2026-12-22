@@ -1,6 +1,6 @@
-# How it works
+# ⚙️ How it works
 
-## From session to pages
+## 📥 From session to pages
 
 1. A session is saved as a Markdown file in `inbox/`.
 2. `scripts/writer.py` waits until the file has been quiet for 15 minutes.
@@ -13,7 +13,7 @@
 
 The model only returns text. It has no access to your files.
 
-## Routing between providers
+## 🔀 Routing between providers
 
 `scripts/filer.py` and `scripts/providers.py` form the router.
 
@@ -28,7 +28,7 @@ A session that keeps failing may be sent to every provider you added.
 
 This is why several free tiers can work together as one steady service.
 
-## Open Knowledge Format
+## 📐 Open Knowledge Format
 
 Pages follow the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)
 (OKF) v0.3: Markdown with a small block of YAML at the top. Google Cloud
@@ -43,7 +43,7 @@ introduced it, and it now has its own GitHub organisation.
 
 Page shapes are in [`templates/`](../templates/).
 
-## Skills: how the castle improves
+## 🛠️ Skills: how the castle improves
 
 A session that proves a repeatable procedure can propose a skill. It must pass
 [`SKILLS.md`](../SKILLS.md): a scan for forbidden actions, then review by a
@@ -52,29 +52,29 @@ waits for you.
 
 A skill is a written procedure that agents read. It does not run by itself.
 
-## What the screening can and cannot do
+## 🔍 What the screening can and cannot do
 
 The script looks for risky words and commands. A skill that has them, or that
 would replace another, waits for you. A fact, fix or session page with a risky
 command is saved as `draft` with a warning. It is a word list, not a sandbox: it
 can be got around. Read a command before you let an agent run it.
 
-## Escalation: not solving it twice
+## 🆘 Escalation: not solving it twice
 
 A problem is filed with its error, attempts, cause, fix and proof. Without proof
 it stays marked `draft`. An agent that is stuck looks here first, then in skills.
 
-## The boardroom: you decide
+## ⚖️ The boardroom: you decide
 
 Open `boardroom/boardroom.md`, read the ticket, put an `x` in YES or NO and save.
 The next run acts on it.
 
-## Nothing is deleted
+## 🗄️ Nothing is deleted
 
 When a page is replaced, the old version is copied to the room's `archive/`
 folder and marked deprecated.
 
-## Adding a room
+## ➕ Adding a room
 
 A room is a folder, so you can add one, for example `wiki/decisions/`.
 

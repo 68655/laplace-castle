@@ -1,4 +1,4 @@
-# Bugs and updates
+# 🐛 Bugs and updates
 
 This project will keep improving. Open an issue if you find a bug or have an
 idea.

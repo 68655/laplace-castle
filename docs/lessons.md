@@ -1,4 +1,4 @@
-# Lessons learned
+# 💡 Lessons learned
 
 | What went wrong | What to do |
 |---|---|
